@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ham WebSocket İstemcisi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .main-container {
+            display: flex;
+            gap: 20px;
+            width: 1000px;
+            height: 80vh;
+        }
+
+        .chat-container {
+            flex: 1;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .network-container {
+            flex: 1;
+            background: #282c34;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            color: #abb2bf;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+        }
+
+        .header {
+            background: #d35400;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .header .status {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .network-header {
+            background: #21252b;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #181a1f;
+            color: #d19a66;
+            font-weight: bold;
+        }
+
+        #messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #e5ddd5;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #networkLogs {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .log-entry {
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid #3e4451;
+            padding-bottom: 4px;
+        }
+
+        .log-time {
+            color: #5c6370;
+            min-width: 60px;
+        }
+
+        .log-type {
+            font-weight: bold;
+            min-width: 70px;
+        }
+
+        .log-data {
+            color: #98c379;
+            word-break: break-all;
+        }
+
+        .log-type.sent {
+            color: #e06c75;
+        }
+
+        /* Kırmızımsı */
+        .log-type.recv {
+            color: #98c379;
+        }
+
+        /* Yeşilimsi */
+        .log-type.info {
+            color: #61afef;
+        }
+
+        /* Mavi */
+        .log-type.error {
+            color: #e74c3c;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message-bubble.sent {
+            align-self: flex-end;
+            background: #dcf8c6;
+            color: #333;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-bubble.received {
+            align-self: flex-start;
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-bubble.system {
+            align-self: center;
+            background: rgba(0, 0, 0, 0.1);
+            color: #555;
+            font-size: 0.8rem;
+            border-radius: 20px;
+            padding: 5px 15px;
+        }
+
+        .message-info {
+            font-size: 0.7rem;
+            color: #999;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: #d35400;
+        }
+
+        button {
+            background: #d35400;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #e67e22;
+        }
+
+        button:disabled {
+            background: #e0e0e0;
+            cursor: not-allowed;
+        }
+
+        /* Scrollbar */
+        *::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        <!-- Chat Paneli -->
+        <div class="chat-container">
+            <div class="header">
+                <h1>Ham WebSocket Sohbeti</h1>
+                <span id="status" class="status">Bağlanıyor...</span>
+            </div>
+
+            <div id="messages"></div>
+
+            <div class="input-area">
+                <input type="text" id="messageInput" placeholder="Bir mesaj yazın..." disabled />
+                <button id="sendButton" disabled>Gönder</button>
+            </div>
+        </div>
+
+        <!-- Network Log Paneli -->
+        <div class="network-container">
+            <div class="network-header">Ağ Günlüğü (Network Log)</div>
+            <div id="networkLogs">
+                <!-- Loglar buraya gelecek -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const statusSpan = document.getElementById('status');
+        const messagesDiv = document.getElementById('messages');
+        const networkLogsDiv = document.getElementById('networkLogs');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+
+        let socket;
+
+        function logNetwork(type, data) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('tr-TR', { hour12: false }) + '.' + String(now.getMilliseconds()).padStart(3, '0');
+
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+
+            // Stil sınıfı mapping
+            let typeClass = 'info';
+            if (type === 'GÖNDERİLDİ') typeClass = 'sent';
+            if (type === 'ALINDI') typeClass = 'recv';
+            if (type === 'HATA') typeClass = 'error';
+
+            entry.innerHTML = `
+                <span class="log-time">${timeStr}</span>
+                <span class="log-type ${typeClass}">${type}</span>
+                <span class="log-data">${data}</span>
+            `;
+
+            networkLogsDiv.appendChild(entry);
+            networkLogsDiv.scrollTop = networkLogsDiv.scrollHeight;
+        }
+
+        function connect() {
+            logNetwork('BİLGİ', 'Bağlantı başlatılıyor: ws://localhost:5000/ws');
+            socket = new WebSocket('ws://localhost:5000/ws');
+
+            socket.onopen = function (e) {
+                statusSpan.textContent = 'Bağlandı';
+                messageInput.disabled = false;
+                sendButton.disabled = false;
+                appendMessage('Sistem', 'Bağlantı kuruldu', 'system');
+                logNetwork('BİLGİ', 'WebSocket Bağlandı (onopen)');
+            };
+
+            socket.onmessage = function (event) {
+                // Sunucudan gelen mesaj (Echo)
+                appendMessage('Sunucu', event.data, 'received');
+                logNetwork('ALINDI', `Frame: Text, Len: ${event.data.length}, Data: "${event.data}"`);
+            };
+
+            socket.onclose = function (event) {
+                statusSpan.textContent = 'Bağlantı Kesildi';
+                messageInput.disabled = true;
+                sendButton.disabled = true;
+                appendMessage('Sistem', 'Bağlantı koptu', 'system');
+                logNetwork('BİLGİ', `Bağlantı Kapandı (Kod: ${event.code})`);
+            };
+
+            socket.onerror = function (error) {
+                appendMessage('Sistem', 'Hata oluştu', 'system');
+                logNetwork('HATA', 'WebSocket Hatası');
+            };
+        }
+
+        sendButton.onclick = function () {
+            const message = messageInput.value;
+            if (message) {
+                socket.send(message);
+                logNetwork('GÖNDERİLDİ', `Frame: Text, Len: ${message.length}, Data: "${message}"`);
+
+                appendMessage('Ben', message, 'sent');
+                messageInput.value = '';
+                messageInput.focus();
+            }
+        };
+
+        messageInput.addEventListener("keypress", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                document.getElementById("sendButton").click();
+            }
+        });
+
+        function appendMessage(sender, message, type) {
+            const messageElement = document.createElement('div');
+            messageElement.className = `message-bubble ${type}`;
+
+            if (type === 'system') {
+                messageElement.textContent = message;
+            } else {
+                messageElement.innerHTML = `
+                    ${message}
+                    <div class="message-info">${sender}</div>
+                `;
+            }
+
+            messagesDiv.appendChild(messageElement);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        connect();
+    </script>
+</body>
+
+</html>

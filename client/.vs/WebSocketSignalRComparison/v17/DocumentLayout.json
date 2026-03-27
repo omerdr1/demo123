@@ -1,0 +1,100 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\client\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{6E70F9A9-4ADE-4CB4-A76B-80514ED3C7EE}|..\\server\\WebSocketSignalRComparison.csproj|c:\\users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\server\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E70F9A9-4ADE-4CB4-A76B-80514ED3C7EE}|..\\server\\WebSocketSignalRComparison.csproj|c:\\users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\server\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E70F9A9-4ADE-4CB4-A76B-80514ED3C7EE}|..\\server\\WebSocketSignalRComparison.csproj|c:\\users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\client\\websocket.html||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{6E70F9A9-4ADE-4CB4-A76B-80514ED3C7EE}|..\\server\\WebSocketSignalRComparison.csproj|solutionrelative:websocket.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E70F9A9-4ADE-4CB4-A76B-80514ED3C7EE}|..\\server\\WebSocketSignalRComparison.csproj|c:\\users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\client\\signalr.html||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{6E70F9A9-4ADE-4CB4-A76B-80514ED3C7EE}|..\\server\\WebSocketSignalRComparison.csproj|solutionrelative:signalr.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E70F9A9-4ADE-4CB4-A76B-80514ED3C7EE}|..\\server\\WebSocketSignalRComparison.csproj|c:\\users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\client\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{6E70F9A9-4ADE-4CB4-A76B-80514ED3C7EE}|..\\server\\WebSocketSignalRComparison.csproj|solutionrelative:index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "C:\\Users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\server\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "..\\server\\Properties\\launchSettings.json",
+              "ToolTip": "C:\\Users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\server\\Properties\\launchSettings.json",
+              "RelativeToolTip": "..\\server\\Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-01-01T21:55:37.65Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "websocket.html",
+              "DocumentMoniker": "C:\\Users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\client\\websocket.html",
+              "RelativeDocumentMoniker": "websocket.html",
+              "ToolTip": "C:\\Users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\client\\websocket.html",
+              "RelativeToolTip": "websocket.html",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
+              "WhenOpened": "2026-01-01T21:46:09.993Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "signalr.html",
+              "DocumentMoniker": "C:\\Users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\client\\signalr.html",
+              "RelativeDocumentMoniker": "signalr.html",
+              "ToolTip": "C:\\Users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\client\\signalr.html",
+              "RelativeToolTip": "signalr.html",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
+              "WhenOpened": "2026-01-01T21:46:09.665Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "index.html",
+              "DocumentMoniker": "C:\\Users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\client\\index.html",
+              "RelativeDocumentMoniker": "index.html",
+              "ToolTip": "C:\\Users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\client\\index.html",
+              "RelativeToolTip": "index.html",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
+              "WhenOpened": "2026-01-01T21:46:09.392Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\server\\appsettings.json",
+              "RelativeDocumentMoniker": "..\\server\\appsettings.json",
+              "ToolTip": "C:\\Users\\omerd\\.gemini\\antigravity\\scratch\\websocket-signalr\\server\\appsettings.json",
+              "RelativeToolTip": "..\\server\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-01-01T21:44:55.543Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

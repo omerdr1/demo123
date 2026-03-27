@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignalR İstemcisi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .main-container {
+            display: flex;
+            gap: 20px;
+            width: 1200px;
+            height: 85vh;
+        }
+
+        /* --- Sol panel: Global Chat --- */
+        .chat-container {
+            flex: 1.2;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Orta panel: Grup Chat --- */
+        .group-container {
+            flex: 1.2;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Sağ panel: Network Log --- */
+        .network-container {
+            flex: 1;
+            background: #282c34;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            color: #abb2bf;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+        }
+
+        .header {
+            background: #27ae60;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        .header.group-header {
+            background: #8e44ad;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .header .status {
+            font-size: 0.78rem;
+            opacity: 0.85;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .network-header {
+            background: #21252b;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #181a1f;
+            color: #d19a66;
+            font-weight: bold;
+        }
+
+        /* --- Mesaj alanları --- */
+        #messages, #groupMessages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #e5ddd5;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        #networkLogs {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .log-entry {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid #3e4451;
+            padding-bottom: 4px;
+        }
+
+        .log-time { color: #5c6370; min-width: 65px; }
+        .log-type { font-weight: bold; min-width: 70px; }
+        .log-data { color: #98c379; word-break: break-all; }
+        .log-type.sent  { color: #e06c75; }
+        .log-type.recv  { color: #98c379; }
+        .log-type.info  { color: #61afef; }
+        .log-type.error { color: #e74c3c; }
+        .log-type.group { color: #c678dd; }
+
+        .message-bubble {
+            max-width: 82%;
+            padding: 9px 14px;
+            border-radius: 15px;
+            font-size: 0.88rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .message-bubble.other {
+            align-self: flex-start;
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-bubble.group-msg {
+            align-self: flex-start;
+            background: #f3e5f5;
+            color: #4a148c;
+            border-bottom-left-radius: 5px;
+            border-left: 3px solid #8e44ad;
+        }
+
+        .message-bubble.system {
+            align-self: center;
+            background: rgba(0, 0, 0, 0.08);
+            color: #555;
+            font-size: 0.78rem;
+            border-radius: 20px;
+            padding: 4px 14px;
+        }
+
+        .message-info {
+            font-size: 0.68rem;
+            color: #999;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        /* --- Input alanları --- */
+        .input-area {
+            padding: 12px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        input[type="text"] {
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        input[type="text"]:focus {
+            border-color: #27ae60;
+        }
+
+        #userInput { width: 90px; flex-shrink: 0; text-align: center; }
+        #messageInput { flex: 1; }
+        #groupNameInput { flex: 1; }
+        #groupMessageInput { flex: 1; }
+
+        button {
+            border: none;
+            padding: 10px 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: background 0.2s, opacity 0.2s;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+
+        button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .btn-green  { background: #27ae60; color: white; }
+        .btn-green:not(:disabled):hover  { background: #2ecc71; }
+
+        .btn-purple { background: #8e44ad; color: white; }
+        .btn-purple:not(:disabled):hover { background: #9b59b6; }
+
+        .btn-red    { background: #c0392b; color: white; }
+        .btn-red:not(:disabled):hover    { background: #e74c3c; }
+
+        /* --- Grup rozeti --- */
+        .group-badge {
+            display: inline-block;
+            background: #8e44ad;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+            margin-right: 4px;
+        }
+
+        .joined-groups {
+            font-size: 0.78rem;
+            color: #666;
+            min-height: 18px;
+        }
+
+        *::-webkit-scrollbar { width: 5px; }
+        *::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.18); border-radius: 3px; }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+
+        <!-- Sol: Global Broadcast Chat -->
+        <div class="chat-container">
+            <div class="header">
+                <h1>📡 SignalR — Global Broadcast</h1>
+                <span id="status" class="status">Bağlanıyor...</span>
+            </div>
+            <div id="messages"></div>
+            <div class="input-area">
+                <div class="input-row">
+                    <input type="text" id="userInput" placeholder="Adınız" value="Misafir" />
+                    <input type="text" id="messageInput" placeholder="Herkese mesaj..." disabled />
+                    <button id="sendButton" class="btn-green" disabled>Gönder</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orta: Grup Mesajlaşma -->
+        <div class="group-container">
+            <div class="header group-header">
+                <h1>👥 SignalR — Grup Mesajlaşma</h1>
+                <span class="status">Gruba katıl, sadece o gruba yaz</span>
+            </div>
+            <div id="groupMessages"></div>
+            <div class="input-area">
+                <!-- Grup katılma/ayrılma satırı -->
+                <div class="input-row">
+                    <input type="text" id="groupNameInput" placeholder="Grup adı (örn: oda1)" value="oda1" />
+                    <button id="joinButton" class="btn-purple" disabled>Katıl</button>
+                    <button id="leaveButton" class="btn-red" disabled>Ayrıl</button>
+                </div>
+                <!-- Katılınan gruplar göstergesi -->
+                <div class="joined-groups" id="joinedGroupsDisplay">Henüz bir gruba katılmadınız.</div>
+                <!-- Grup mesajı gönderme satırı -->
+                <div class="input-row">
+                    <input type="text" id="groupMessageInput" placeholder="Gruba mesaj..." disabled />
+                    <button id="sendGroupButton" class="btn-purple" disabled>Gruba Yaz</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ: Network Log -->
+        <div class="network-container">
+            <div class="network-header">Ağ Günlüğü (Network Log)</div>
+            <div id="networkLogs"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM referansları ---
+        const statusSpan        = document.getElementById('status');
+        const messagesDiv       = document.getElementById('messages');
+        const groupMessagesDiv  = document.getElementById('groupMessages');
+        const networkLogsDiv    = document.getElementById('networkLogs');
+        const userInput         = document.getElementById('userInput');
+        const messageInput      = document.getElementById('messageInput');
+        const sendButton        = document.getElementById('sendButton');
+        const groupNameInput    = document.getElementById('groupNameInput');
+        const joinButton        = document.getElementById('joinButton');
+        const leaveButton       = document.getElementById('leaveButton');
+        const groupMessageInput = document.getElementById('groupMessageInput');
+        const sendGroupButton   = document.getElementById('sendGroupButton');
+        const joinedGroupsDisplay = document.getElementById('joinedGroupsDisplay');
+
+        // Şu an katılınan grupları tutan Set
+        const joinedGroups = new Set();
+
+        // --- Network log yardımcısı ---
+        function logNetwork(level, message, customType = null) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('tr-TR', { hour12: false }) + '.' +
+                            String(now.getMilliseconds()).padStart(3, '0');
+
+            let type = customType || 'BİLGİ';
+            let typeClass = 'info';
+
+            if (!customType) {
+                if (level === signalR.LogLevel.Error || level === signalR.LogLevel.Critical) {
+                    type = 'HATA'; typeClass = 'error';
+                } else if (message.includes('Sending')) {
+                    type = 'GÖNDER'; typeClass = 'sent';
+                } else if (message.includes('Received')) {
+                    type = 'ALINDI'; typeClass = 'recv';
+                }
+            } else {
+                typeClass = customType === 'GRUP' ? 'group' :
+                            customType === 'HATA' ? 'error' :
+                            customType === 'GÖNDER' ? 'sent' :
+                            customType === 'ALINDI' ? 'recv' : 'info';
+            }
+
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+                <span class="log-time">${timeStr}</span>
+                <span class="log-type ${typeClass}">${type}</span>
+                <span class="log-data">${message}</span>
+            `;
+            networkLogsDiv.appendChild(entry);
+            networkLogsDiv.scrollTop = networkLogsDiv.scrollHeight;
+        }
+
+        // --- Özel SignalR Logger ---
+        const customLogger = {
+            log: (logLevel, message) => {
+                if (logLevel >= signalR.LogLevel.Information) {
+                    logNetwork(logLevel, message);
+                }
+            }
+        };
+
+        // --- SignalR bağlantısı ---
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("http://localhost:5000/signalr-hub")
+            .withAutomaticReconnect()
+            .configureLogging(customLogger)
+            .build();
+
+        // Global mesaj dinleyicisi
+        connection.on("ReceiveMessage", function (user, message) {
+            appendMessage(messagesDiv, user, message, 'other');
+            logNetwork(signalR.LogLevel.Information, `Received 'ReceiveMessage': ["${user}", "${message}"]`);
+        });
+
+        // Grup mesajı dinleyicisi
+        connection.on("ReceiveGroupMessage", function (groupName, user, message) {
+            appendMessage(groupMessagesDiv, user, `[${groupName}] ${message}`, 'group-msg');
+            logNetwork(signalR.LogLevel.Information, `Received 'ReceiveGroupMessage': ["${groupName}", "${user}", "${message}"]`, 'GRUP');
+        });
+
+        // Sistem bildirimi dinleyicisi (katılma/ayrılma)
+        connection.on("SystemMessage", function (message) {
+            appendMessage(groupMessagesDiv, 'Sistem', message, 'system');
+            logNetwork(signalR.LogLevel.Information, `Received 'SystemMessage': "${message}"`, 'BİLGİ');
+        });
+
+        // --- Bağlantı yaşam döngüsü ---
+        async function start() {
+            try {
+                logNetwork(signalR.LogLevel.Information, "Bağlantı başlatılıyor...");
+                await connection.start();
+
+                statusSpan.textContent = 'Bağlandı ✓';
+                setConnected(true);
+                appendMessage(messagesDiv, 'Sistem', 'SignalR Hub\'ına bağlanıldı', 'system');
+            } catch (err) {
+                console.error(err);
+                statusSpan.textContent = 'Hata: ' + err.toString();
+                setTimeout(start, 5000);
+            }
+        }
+
+        connection.onclose(async (error) => {
+            statusSpan.textContent = 'Bağlantı Kesildi';
+            setConnected(false);
+            logNetwork(signalR.LogLevel.Error, `Bağlantı tamamen koptu. Hata: ${error}`, 'HATA');
+        });
+
+        connection.onreconnecting(error => {
+            statusSpan.textContent = 'Yeniden Bağlanılıyor...';
+            setConnected(false);
+            logNetwork(signalR.LogLevel.Information, `Yeniden bağlanmaya çalışılıyor... Hata: ${error}`);
+        });
+
+        connection.onreconnected(connectionId => {
+            statusSpan.textContent = 'Yeniden Bağlandı ✓';
+            setConnected(true);
+            logNetwork(signalR.LogLevel.Information, `Yeniden bağlandı. ConnectionId: ${connectionId}`);
+        });
+
+        function setConnected(connected) {
+            messageInput.disabled    = !connected;
+            sendButton.disabled      = !connected;
+            joinButton.disabled      = !connected;
+            leaveButton.disabled     = !connected;
+        }
+
+        // --- Global mesaj gönder ---
+        sendButton.onclick = async function () {
+            const user    = userInput.value || "Anonim";
+            const message = messageInput.value.trim();
+            if (!message) return;
+            try {
+                logNetwork(signalR.LogLevel.Information, `Sending 'SendMessage': ["${user}", "${message}"]`);
+                await connection.invoke("SendMessage", user, message);
+                messageInput.value = '';
+                messageInput.focus();
+            } catch (err) { console.error(err); }
+        };
+
+        messageInput.addEventListener("keypress", e => {
+            if (e.key === "Enter") { e.preventDefault(); sendButton.click(); }
+        });
+
+        // --- Gruba katıl ---
+        joinButton.onclick = async function () {
+            const groupName = groupNameInput.value.trim();
+            if (!groupName) return;
+            try {
+                logNetwork(signalR.LogLevel.Information, `Sending 'JoinGroup': ["${groupName}"]`, 'GRUP');
+                await connection.invoke("JoinGroup", groupName);
+                joinedGroups.add(groupName);
+                updateGroupBadges();
+                groupMessageInput.disabled  = false;
+                sendGroupButton.disabled    = false;
+            } catch (err) { console.error(err); }
+        };
+
+        // --- Gruptan ayrıl ---
+        leaveButton.onclick = async function () {
+            const groupName = groupNameInput.value.trim();
+            if (!groupName || !joinedGroups.has(groupName)) return;
+            try {
+                logNetwork(signalR.LogLevel.Information, `Sending 'LeaveGroup': ["${groupName}"]`, 'GRUP');
+                await connection.invoke("LeaveGroup", groupName);
+                joinedGroups.delete(groupName);
+                updateGroupBadges();
+                if (joinedGroups.size === 0) {
+                    groupMessageInput.disabled = true;
+                    sendGroupButton.disabled   = true;
+                }
+            } catch (err) { console.error(err); }
+        };
+
+        // --- Gruba mesaj gönder ---
+        sendGroupButton.onclick = async function () {
+            const groupName = groupNameInput.value.trim();
+            const user      = userInput.value || "Anonim";
+            const message   = groupMessageInput.value.trim();
+            if (!groupName || !message) return;
+            try {
+                logNetwork(signalR.LogLevel.Information, `Sending 'SendGroupMessage': ["${groupName}", "${user}", "${message}"]`, 'GRUP');
+                await connection.invoke("SendGroupMessage", groupName, user, message);
+                groupMessageInput.value = '';
+                groupMessageInput.focus();
+            } catch (err) { console.error(err); }
+        };
+
+        groupMessageInput.addEventListener("keypress", e => {
+            if (e.key === "Enter") { e.preventDefault(); sendGroupButton.click(); }
+        });
+
+        // --- Katılınan grupları göster ---
+        function updateGroupBadges() {
+            if (joinedGroups.size === 0) {
+                joinedGroupsDisplay.textContent = 'Henüz bir gruba katılmadınız.';
+                return;
+            }
+            joinedGroupsDisplay.innerHTML = 'Katıldığınız gruplar: ' +
+                [...joinedGroups].map(g => `<span class="group-badge">${g}</span>`).join('');
+        }
+
+        // --- Mesaj balonu oluştur ---
+        function appendMessage(container, sender, message, type = 'other') {
+            const el = document.createElement('div');
+            if (type === 'system') {
+                el.className = 'message-bubble system';
+                el.textContent = message;
+            } else {
+                el.className = `message-bubble ${type}`;
+                el.innerHTML = `${message}<div class="message-info">${sender}</div>`;
+            }
+            container.appendChild(el);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        start();
+    </script>
+</body>
+
+</html>
